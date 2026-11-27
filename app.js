@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js?v=202611031616';
+import { CONFIG } from './config.js?v=202611270959';
 
 // ---------------------------------------------------------------------
 // Setup
@@ -286,6 +286,9 @@ async function pageHome() {
   const pct = Math.min(100, (100 * settings.raised_amount) / Math.max(1, settings.goal_amount));
   const signedIn = S.session && S.profile;
   const live = challengeLive();
+  // Final push: the last week of November plus the two-day grace period.
+  const finalPush = today() >= '2026-11-23' && today() <= '2026-12-02';
+  const left = daysLeft();
 
   $app.innerHTML = `
     <section class="start">
@@ -305,13 +308,19 @@ async function pageHome() {
         <div class="actions">
           ${signedIn ? '<a class="btn primary" href="#/log">Log your km</a>' : '<a class="btn primary" href="#/join">Sign up</a>'}
           <a class="btn hivis-btn" href="#/rules">Read the rules</a>
-          <a class="btn line" href="${esc(CONFIG.DONATE_URL)}" target="_blank" rel="noopener">Donate to the team</a>
+          ${finalPush ? '' : `<a class="btn line" href="${esc(CONFIG.DONATE_URL)}" target="_blank" rel="noopener">Donate to the team</a>`}
         </div>
         <div class="raised">
           <div class="raised-top"><b class="fig">${money(settings.raised_amount)}</b><span>raised for Movember of ${money(settings.goal_amount)}</span></div>
           <div class="meter" role="img" aria-label="${Math.round(pct)}% of the fundraising goal"><i style="width:${pct}%"></i></div>
           ${settings.announcement ? `<p class="raised-note">${esc(settings.announcement)}</p>` : ''}
         </div>
+        ${finalPush ? `<div class="push">
+          <h3>${left > 0 ? `${left} day${left == 1 ? '' : 's'} left. One last push.` : 'Last chance to give.'}</h3>
+          <p>Every dollar goes straight to Movember for men's mental health. Give to the team, or sponsor someone on the standings below.</p>
+          <a class="btn primary" href="${esc(CONFIG.DONATE_URL)}" target="_blank" rel="noopener">Donate to the team</a>
+          ${signedIn && S.profile.mo_space_url ? `<button class="btn line" type="button" id="share-mo">Share my fundraising page</button>` : ''}
+        </div>` : ''}
       </div>
     </section>
     <section class="block">
@@ -354,6 +363,14 @@ async function pageHome() {
       mo: 'Votes received across the four weekly mustache rounds.',
     }[boardTab];
   };
+  document.getElementById('share-mo')?.addEventListener('click', async () => {
+    const url = S.profile.mo_space_url;
+    const text = `I am doing Mo + Mileage for Movember this month. ${left > 0 ? `${left} day${left == 1 ? '' : 's'} left. ` : ''}Help me raise money for men's mental health:`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Sponsor me for Movember', text, url });
+      else { await navigator.clipboard.writeText(`${text} ${url}`); toast('Copied. Paste it into a text or story.'); }
+    } catch { /* closed the share sheet */ }
+  });
   document.querySelectorAll('[data-tab]').forEach((t) => t.addEventListener('click', () => { boardTab = t.dataset.tab; draw(); }));
   document.getElementById('lb-filter').addEventListener('input', (e) => { boardFilter = e.target.value; draw(); });
   draw();

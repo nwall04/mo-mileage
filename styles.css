@@ -314,3 +314,9 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
 .standings li.me .tally { color: var(--ink); }
 .tally-big { display: flex !important; align-items: center; min-height: 44px; }
 .tally-big .tally { height: 36px; width: auto; color: var(--ink); }
+
+/* Final-week fundraising push */
+.push { margin-top: 26px; max-width: 480px; background: var(--hivis); border: 2px solid var(--ink); border-radius: 4px; padding: 18px 20px 20px; }
+.push h3 { font-size: 30px; margin-bottom: .25em; }
+.push p { font-size: 16px; margin-bottom: 14px; }
+.push .btn { margin: 0 8px 8px 0; }
